@@ -21,6 +21,22 @@ python3 create_connectors.py             # delete existing + create fresh + rein
 
 The script automatically: **Delete → Create → ReInitialize** for every connector, so no manual deletion from UI is needed.
 
+Management script: `manage_connectors.py` — read/edit existing connectors across all 3 APIs.
+
+```bash
+python3 manage_connectors.py status                                  # ping mongo/postgres/mysql APIs
+python3 manage_connectors.py status <connector_id> [--api ...] [--raw]   # current state of one connector
+python3 manage_connectors.py list  [--api mongo|postgres|mysql]      # list connectors on one API
+python3 manage_connectors.py info  <connector_id> [--api ...]        # full config for one connector
+python3 manage_connectors.py restart      <connector_id> [--api ...]  # POST command=Restart
+python3 manage_connectors.py reinitialize <connector_id> [--api ...]  # POST command=ReIntialize
+python3 manage_connectors.py edit  <connector_id> --set path=value \
+        --apply restart|reinitialize [--api ...] [--dry-run]         # GET → mutate → PATCH → command
+```
+Edit flow always GETs the current config first so PATCH preserves unrelated fields. Values after `=` parse as JSON (booleans/numbers/arrays) with string fallback.
+
+Only `info` writes a CSV — every call appends one flattened row to `output/connector_info.csv` (gitignored). Cols: `timestamp,api,id,name,source_kind,source_address,source_user,source_database,source_replication,skip_snapshot,sink_kind,sink_namespace,spec_version,write_mode,truncate,parquet_compression,parquet_target_size_mb,buffer_url,cdc_flush_interval_ms,disabled,state,status,run_id,created_at`. Other commands (`status`, `list`, `restart`, `reinitialize`, `edit`) only print to stdout — no CSV side effect.
+
 ## CSV Columns Required
 `Service_name, Database Name, Host_name, Type, Port, Data Team user, Data Team Password, create_now, namespace, sm_connector_name`
 
