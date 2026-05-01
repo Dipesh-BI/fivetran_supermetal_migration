@@ -1,0 +1,62 @@
+pipeline:
+  concurrency: 8
+  dry_run: false
+  skip_data_gap: false
+  force_duckdb_fallback: false
+  checkpoint_path: "checkpoints/checkpoint.db"
+
+# Path to directory containing {account}_admin_creds.json files (relative to CWD)
+creds_dir: "credentials"
+
+snowflake:
+  cspl:
+    warehouse: "ANALYTICS_WH"
+    role: "ACCOUNTADMIN"
+    query_timeout_seconds: 3600
+  cfspl:
+    warehouse: "MIGRATION_WH"
+    role: "ACCOUNTADMIN"
+    query_timeout_seconds: 3600
+  capl:
+    warehouse: "MIGRATION_WH"
+    role: "ACCOUNTADMIN"
+    query_timeout_seconds: 3600
+
+polaris:
+  cspl_catalog: "DP_POLARIS_CSPL"
+  cfspl_catalog: "DP_POLARIS_CFSPL"
+  capl_catalog: "DP_POLARIS_CAPL"
+  # Maps DESTINATION_CATALOG values (from mapping table) to Snowflake catalog integration names
+  catalog_map:
+    cspl: "DP_POLARIS_CSPL"
+    cfspl: "DP_POLARIS_CFSPL"
+    capl: "DP_POLARIS_CAPL"
+    vi: "DP_POLARIS_VI"    # TODO: confirm actual catalog integration name for 'vi' tables
+  # REST URI and credential loaded from env vars: POLARIS_REST_URI, POLARIS_CREDENTIAL
+
+thresholds:
+  min_iceberg_coverage_pct: 95     # Alert if Iceberg row count < 95% of Snowflake backup
+  smoke_test_min_rows: 1           # Alert if view returns 0 rows for non-empty tables
+
+gap_fill:
+  # Schemas whose names START WITH any of these prefixes have Fivetran history mode enabled.
+  # Those tables get a MERGE of _fivetran_deleted=TRUE rows into Iceberg.
+  # All other tables are SKIP — Supermetal/DLT Hub brings the data.
+  history_mode_schema_prefixes:
+    - "MONGO_DEALER_SALES"
+
+inventory:
+  # These column names will be auto-confirmed on Day 1 (U1 unknown)
+  # Fill these in after running SHOW COLUMNS on the mapping table
+  source_db_col: "DATABASE_NAME"
+  source_schema_col: "SCHEMA_NAME"
+  source_table_col: "TABLE_NAME"
+  iceberg_namespace_col: "DESTINATION_NAMESPACE"
+  iceberg_table_col: "DESTINATION_TABLENAME"
+  polaris_catalog_integration_col: "POLARIS_CATALOG_INTEGRATION"
+  etl_source_col: "ETL_SOURCE"              # not present in table; defaults to SUPERMETAL
+  # Override for testing: point to a different mapping table
+  # inventory_table: "SNOWFLAKE_MANAGER.DATA_ENGG_JOBS.snowflake_migrated_tables_final_mapping_test_pipeline_dipesh"
+  primary_key_col: "PRIMARY_KEY"
+  refresh_strategy_col: "PRIMARY_REFRESH_STRATEGY"
+  account_col: "ACCOUNT"

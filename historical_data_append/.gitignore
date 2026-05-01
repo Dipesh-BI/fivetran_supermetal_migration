@@ -1,0 +1,9 @@
+.env
+*.env
+*_admin_creds.json
+checkpoints/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+reports/

@@ -1,0 +1,35 @@
+we at cars24 are migrating from snowflake to iceberg and fivetran to supermetal 
+we are currently buiding connectors on supermetal and queyring data on whether the data is fine in iceberg and matches snowflake  
+
+the idea is there is a db.schema at snowflake and similr connection in iceberg should give us same set of tables in iceberg through sdupermetal 
+
+
+we want to valudate the tables for few basic checks -- the tables should have same row count
+fivetran is based upon run time while supermetal is realtime we should be able to adjust for that in our report 
+
+schema comparison should be there in report 
+if any missing tables are there 
+the metadata columns in supermetal are slighlty different is is _sm_version and sm_deleted 
+instead of _fivetran_sync and fivetran_deleted , that should also be accounted for 
+
+So I should be able to connect to snowflake and starrocks 
+
+snowflake using RSA key -- I will provide -- there would be 3 different snowflake accout , with different account ids and 1 starrocks connection 
+
+starricks creds are 
+
+stag-celerdata.cars24.team
+
+admin : 55UJ7#z#t
+
+you can connect usin my sql client 
+
+https://pypi.org/project/mysql-connector-python/
+
+
+and there shoukd be a mapping at my end where I give account_name, db.schema in snowflake and namespance in starrocks (celer)
+
+
+make a good , robust and insightful validation plan to do POC on supermetal data 
+
+
