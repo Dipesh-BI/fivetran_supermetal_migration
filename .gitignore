@@ -28,6 +28,8 @@ supermetal_connectors_creation/connectors.csv
 **/checkpoints/
 **/reports/
 **/output/
+# Generated validation reports (timestamped HTML files)
+supermetal_snowflake_validation/report_*.html
 
 # ============================================================
 # Claude Code local settings

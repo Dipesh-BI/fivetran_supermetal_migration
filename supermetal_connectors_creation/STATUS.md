@@ -37,6 +37,39 @@ Tracks runs of `create_connectors.py`.
 2. Populate `sm_connector_name` and `namespace` for remaining 13 rows in CSV
 3. Set `create_now=TRUE` for next batch and run `python3 create_connectors.py`
 
+## Session: 2026-05-01 (continued — multi-type + multi-catalog support)
+
+### What Was Done
+- Added MySQL connector support to `create_connectors.py`:
+  - Script branches on `Type` column: `build_mongo_payload()` vs `build_mysql_payload()`
+  - MySQL: uses `https://supermetal-mysql.cars24.team`, plain `host` field, no buffer/snapshot block
+  - Mongo: unchanged — `mongodb+srv://` prefix, `change_streams` replication, S3 buffer retained
+- Added `polaris_catalog` column to `connectors.csv` (column 11):
+  - All Mongo rows: `cfspl`; MySQL `catalog_prod` row: `vi`
+- Restructured `.env` for multi-catalog Polaris:
+  - Per-type Supermetal URLs: `SUPERMETAL_URL_MONGO`, `SUPERMETAL_URL_MYSQL`, `SUPERMETAL_URL_POSTGRES`
+  - Per-catalog Polaris creds: `POLARIS_CFSPL_*` (existing) and `POLARIS_VI_*` (new, for Vi entity MySQL)
+- `get_polaris_cfg(catalog_key, env)` and `get_supermetal_url(type, env)` added
+- CLAUDE.md restructured with per-connector-type rules
+
+### Current CSV State
+| Row | Type | create_now | sm_connector_name | polaris_catalog | Ready? |
+|---|---|---|---|---|---|
+| cf-collections-core-service | Mongo | TRUE | mongo-prod-cf-collections-core-service | cfspl | Already created ✅ |
+| catalog_prod | mysql | TRUE | (empty) | vi | No — needs sm_connector_name, namespace |
+| 13 other Mongo rows | Mongo | FALSE | (empty) | cfspl | No — needs sm_connector_name, namespace |
+
+### Open Items
+1. **MySQL payload verification**: `replication_type.binlog: {}` is a best guess — validate via `POST /api/v1/validate/source` before first run
+2. **Vi warehouse name**: assumed `vi` — confirm it matches actual Polaris warehouse name
+3. **MySQL sm_connector_name + namespace**: fill in CSV when ready
+4. **13 Mongo connectors**: need sm_connector_name and namespace populated
+
+### Next Steps
+1. Confirm MySQL payload fields via Supermetal validate/source API
+2. Fill `sm_connector_name` and `namespace` for MySQL row, set `create_now=TRUE`
+3. Continue populating remaining 13 Mongo rows in batches
+
 <!-- Script-generated run summaries are appended below -->
 
 ## Run: 2026-05-01 14:06:04
@@ -47,3 +80,112 @@ Tracks runs of `create_connectors.py`.
 - Dry-run: 1
 
   - [DRY-RUN] `mongo-prod-cf-collections-core-service` — None
+
+## Run: 2026-05-01 16:59:52
+
+- Total processed: 1
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 1
+
+  - [DRY-RUN] `mongo-prod-cf-collections-core-service` — None
+
+## Run: 2026-05-01 17:08:49
+
+- Total processed: 2
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 2
+
+  - [DRY-RUN] `mongo-prod-cf-collections-core-service` — None
+  - [DRY-RUN] `mysql-prod-service` — None
+
+## Run: 2026-05-01 17:12:59
+
+- Total processed: 2
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 2
+
+  - [DRY-RUN] `mongo-prod-cf-collections-core-service` — None
+  - [DRY-RUN] `mysql-prod-service` — None
+
+## Run: 2026-05-01 17:18:20
+
+- Total processed: 2
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 2
+
+  - [DRY-RUN] `mongo-prod-cf-collections-core-service` — None
+  - [DRY-RUN] `mysql-prod-service` — None
+
+## Run: 2026-05-01 17:21:04
+
+- Total processed: 1
+- Succeeded: 1
+- Failed: 0
+- Dry-run: 0
+
+  - [OK] `mysql-prod-service` — 200
+
+## Run: 2026-05-01 19:10:17
+
+- Total processed: 1
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 1
+
+  - [DRY-RUN] `mysql-prod-fin-lead-service` — None
+
+## Run: 2026-05-01 19:10:54
+
+- Total processed: 1
+- Succeeded: 1
+- Failed: 0
+- Dry-run: 0
+
+  - [OK] `mysql-prod-fin-lead-service` — 200
+
+## Run: 2026-05-04 11:53:56
+
+- Total processed: 0
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 0
+
+
+## Run: 2026-05-04 11:54:20
+
+- Total processed: 1
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 1
+
+  - [DRY-RUN] `mysql-prod-fin-lead-service` — None
+
+## Run: 2026-05-04 12:20:57
+
+- Total processed: 1
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 1
+
+  - [DRY-RUN] `mysql-prod-fin-lead-service` — None
+
+## Run: 2026-05-04 13:18:18
+
+- Total processed: 0
+- Succeeded: 0
+- Failed: 0
+- Dry-run: 0
+
+
+## Run: 2026-05-04 13:20:20
+
+- Total processed: 1
+- Succeeded: 1
+- Failed: 0
+- Dry-run: 0
+
+  - [OK] `mongo-prod-cf-credit` — 200
